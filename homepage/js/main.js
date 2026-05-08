@@ -68,16 +68,48 @@ const counterObserver = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.stat-num[data-target]').forEach(el => counterObserver.observe(el));
 
-// ── Contact form
+// ── Contact form → mailto
 const form = document.querySelector('#contact-form');
 form?.addEventListener('submit', e => {
   e.preventDefault();
+
+  const name    = document.getElementById('name')?.value.trim() || '';
+  const company = document.getElementById('company')?.value.trim() || '';
+  const email   = document.getElementById('email')?.value.trim() || '';
+  const phone   = document.getElementById('phone')?.value.trim() || '';
+  const subject = document.getElementById('subject')?.value || '';
+  const message = document.getElementById('message')?.value.trim() || '';
+
+  const mailSubject = encodeURIComponent(`[다믈파워반도체 문의] ${subject} - ${name}`);
+  const mailBody = encodeURIComponent(
+    `성함: ${name}\n` +
+    `회사명: ${company || '미입력'}\n` +
+    `이메일: ${email}\n` +
+    `연락처: ${phone || '미입력'}\n` +
+    `문의 유형: ${subject}\n` +
+    `\n` +
+    `─────────────────────\n` +
+    `문의 내용:\n` +
+    `${message}\n` +
+    `─────────────────────\n` +
+    `\n※ 본 메일은 다믈파워반도체 홈페이지 문의 양식을 통해 발송되었습니다.`
+  );
+
   const btn = form.querySelector('button[type=submit]');
-  btn.textContent = '전송 중...';
+  btn.textContent = '메일 앱 열기 중...';
   btn.disabled = true;
+
+  window.location.href = `mailto:shoutrock2@naver.com?subject=${mailSubject}&body=${mailBody}`;
+
+  // 버튼 상태 복원
   setTimeout(() => {
-    btn.textContent = '✅ 문의가 접수되었습니다';
+    btn.textContent = '✅ 메일 앱이 열렸습니다';
     btn.style.background = '#22c55e';
-    form.reset();
-  }, 1200);
+    setTimeout(() => {
+      btn.textContent = '문의 보내기 →';
+      btn.style.background = '';
+      btn.disabled = false;
+      form.reset();
+    }, 4000);
+  }, 1000);
 });
